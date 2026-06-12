@@ -2569,6 +2569,12 @@ export type AuditEntryFilter = {
   countryCode?: InputMaybe<StringComparator>;
   /** Comparator for the created at date. */
   createdAt?: InputMaybe<DateComparator>;
+  /** Comparator for the audited entity ID stored in metadata. */
+  entityId?: InputMaybe<StringComparator>;
+  /** Comparator for the audited entity identifier stored in metadata. */
+  entityIdentifier?: InputMaybe<StringComparator>;
+  /** Comparator for the audited entity type stored in metadata. */
+  entityType?: InputMaybe<StringComparator>;
   /** Comparator for the identifier. */
   id?: InputMaybe<IdComparator>;
   /** Comparator for the IP address. */
@@ -12125,6 +12131,12 @@ export enum LinearAgentMcpServersMode {
   Allowlist = "allowlist",
 }
 
+/** How workspace trusted source access is restricted for agent automations. */
+export enum LinearAgentTrustedSourcesMode {
+  Allowlist = "allowlist",
+  None = "none",
+}
+
 /** [ALPHA] Issue link count sorting options. */
 export type LinkCountSort = {
   /** Whether nulls should be sorted first or last */
@@ -16769,8 +16781,18 @@ export type OrganizationLinearAgentSettingsInput = {
   mcpServersEnabled?: InputMaybe<Scalars["Boolean"]>;
   /** [Internal] Whether all MCP servers or only approved MCP servers are allowed for Linear Agent. */
   mcpServersMode?: InputMaybe<LinearAgentMcpServersMode>;
+  /** [Internal] Trusted-source allowlist for Linear Agent automations. */
+  trustedSourcesAllowlist?: InputMaybe<Array<OrganizationLinearAgentTrustedSourcesAllowlistEntryInput>>;
+  /** [Internal] Whether external trusted sources are disabled or restricted to approved sources for agent automations. */
+  trustedSourcesMode?: InputMaybe<LinearAgentTrustedSourcesMode>;
   /** [Internal] Whether the workspace has enabled web search for Linear Agent. */
   webSearchEnabled?: InputMaybe<Scalars["Boolean"]>;
+};
+
+/** [Internal] A trusted-source entry for the Linear Agent automation allowlist. */
+export type OrganizationLinearAgentTrustedSourcesAllowlistEntryInput = {
+  /** [Internal] The trusted-source key that Linear Agent automations are allowed to use. */
+  key: Scalars["String"];
 };
 
 /** [INTERNAL] Workspace metadata including region and allowed authentication providers. */
@@ -17320,6 +17342,100 @@ export type PrioritySort = {
   /** The order for the individual sort */
   order?: InputMaybe<PaginationSortOrder>;
 };
+
+/** A product announcement shown in targeted workspace inbox notifications. Product announcements store reusable launch copy and are sent to specific recipients through related notifications. */
+export type ProductAnnouncement = Node & {
+  __typename?: "ProductAnnouncement";
+  /** The time at which the entity was archived. Null if the entity has not been archived. */
+  archivedAt?: Maybe<Scalars["DateTime"]>;
+  /** Stable campaign identifier used to deduplicate product announcement notifications. */
+  campaignId: Scalars["String"];
+  /** The time at which the entity was created. */
+  createdAt: Scalars["DateTime"];
+  /** Body copy shown in the product announcement detail view. */
+  description: Scalars["String"];
+  /** Headline shown at the top of the product announcement detail view. */
+  headline: Scalars["String"];
+  /** The unique identifier of the entity. */
+  id: Scalars["ID"];
+  /** Renderer identifier for this announcement. Unknown values should fall back to generic title, headline, and description rendering. */
+  kind: Scalars["String"];
+  /** Short title shown in the inbox notification list and push notification. */
+  title: Scalars["String"];
+  /**
+   * The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+   *     been updated after creation.
+   */
+  updatedAt: Scalars["DateTime"];
+};
+
+/** A notification related to a product announcement sent by Linear. */
+export type ProductAnnouncementNotification = Entity &
+  Node &
+  Notification & {
+    __typename?: "ProductAnnouncementNotification";
+    /** The user that caused the notification. Null if the notification was triggered by a non-user actor such as an integration, external user, or system event. */
+    actor?: Maybe<User>;
+    /** [Internal] Notification actor initials if avatar is not available. */
+    actorAvatarColor: Scalars["String"];
+    /** [Internal] Notification avatar URL. */
+    actorAvatarUrl?: Maybe<Scalars["String"]>;
+    /** [Internal] Notification actor initials if avatar is not available. */
+    actorInitials?: Maybe<Scalars["String"]>;
+    /** The time at which the entity was archived. Null if the entity has not been archived. */
+    archivedAt?: Maybe<Scalars["DateTime"]>;
+    /** The bot that caused the notification. */
+    botActor?: Maybe<ActorBot>;
+    /** The category of the notification. */
+    category: NotificationCategory;
+    /** The time at which the entity was created. */
+    createdAt: Scalars["DateTime"];
+    /** The time at which an email reminder for this notification was sent to the user. Null if no email reminder has been sent. */
+    emailedAt?: Maybe<Scalars["DateTime"]>;
+    /** The external user that caused the notification. Populated when the notification was triggered by an external user (e.g., a commenter from a connected integration like Slack or GitHub) rather than a Linear workspace member. */
+    externalUserActor?: Maybe<ExternalUser>;
+    /** [Internal] Notifications with the same grouping key will be grouped together in the UI. */
+    groupingKey: Scalars["String"];
+    /** [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`. */
+    groupingPriority: Scalars["Float"];
+    /** The unique identifier of the entity. */
+    id: Scalars["ID"];
+    /** [Internal] Inbox URL for the notification. */
+    inboxUrl: Scalars["String"];
+    /** [Internal] Initiative update health for new updates. */
+    initiativeUpdateHealth?: Maybe<Scalars["String"]>;
+    /** [Internal] If notification actor was Linear. */
+    isLinearActor: Scalars["Boolean"];
+    /** [Internal] Issue's status type for issue notifications. */
+    issueStatusType?: Maybe<Scalars["String"]>;
+    /** The product announcement related to the notification. */
+    productAnnouncement: ProductAnnouncement;
+    /** Identifier of the associated product announcement. */
+    productAnnouncementId: Scalars["String"];
+    /** [Internal] Project update health for new updates. */
+    projectUpdateHealth?: Maybe<Scalars["String"]>;
+    /** The time at which the user marked the notification as read. Null if the notification is unread. */
+    readAt?: Maybe<Scalars["DateTime"]>;
+    /** The time until which a notification is snoozed. After this time, the notification reappears in the user's inbox. Null if the notification is not currently snoozed. */
+    snoozedUntilAt?: Maybe<Scalars["DateTime"]>;
+    /** [Internal] Notification subtitle. */
+    subtitle: Scalars["String"];
+    /** [Internal] Notification title. */
+    title: Scalars["String"];
+    /** Notification type. Determines the kind of event that triggered this notification and which associated entity fields will be populated. */
+    type: Scalars["String"];
+    /** The time at which a notification was unsnoozed. Null if the notification has not been unsnoozed. */
+    unsnoozedAt?: Maybe<Scalars["DateTime"]>;
+    /**
+     * The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+     *     been updated after creation.
+     */
+    updatedAt: Scalars["DateTime"];
+    /** [Internal] URL to the target of the notification. */
+    url: Scalars["String"];
+    /** The recipient user of this notification. */
+    user: User;
+  };
 
 /** [Internal] The scope of product intelligence suggestion data for a team. */
 export enum ProductIntelligenceScope {
@@ -21474,6 +21590,8 @@ export type Release = Node & {
   pipeline: ReleasePipeline;
   /** The historical progress snapshots for the release, tracking how issue completion has evolved over time. */
   progressHistory: Scalars["JSONObject"];
+  /** [Internal] The primary release note covering this release. Null if no release note covers it. */
+  releaseNote?: Maybe<ReleaseNote>;
   /** Release notes for the release. */
   releaseNotes: Array<ReleaseNote>;
   /** The release's unique URL slug, used to construct human-readable URLs for the release. */
@@ -24024,6 +24142,8 @@ export type TeamCreateInput = {
   inheritSlackAutoCreateProjectChannel?: InputMaybe<Scalars["Boolean"]>;
   /** [Internal] Whether the team should inherit workflow statuses from its parent. */
   inheritWorkflowStatuses?: InputMaybe<Scalars["Boolean"]>;
+  /** [ALPHA] Whether initiatives are shown in the team's sidebar. */
+  initiativesEnabled?: InputMaybe<Scalars["Boolean"]>;
   /** Whether to allow zeros in issues estimates. */
   issueEstimationAllowZero?: InputMaybe<Scalars["Boolean"]>;
   /** Whether to add additional points to the estimate scale. */
@@ -24388,6 +24508,8 @@ export type TeamUpdateInput = {
   inheritSlackAutoCreateProjectChannel?: InputMaybe<Scalars["Boolean"]>;
   /** [Internal] Whether the team should inherit workflow statuses from its parent. */
   inheritWorkflowStatuses?: InputMaybe<Scalars["Boolean"]>;
+  /** [ALPHA] Whether initiatives are shown in the team's sidebar. */
+  initiativesEnabled?: InputMaybe<Scalars["Boolean"]>;
   /** Whether to allow zeros in issues estimates. */
   issueEstimationAllowZero?: InputMaybe<Scalars["Boolean"]>;
   /** Whether to add additional points to the estimate scale. */
@@ -25290,8 +25412,6 @@ export type UserFilter = {
 
 /** The types of flags that the user can have. */
 export enum UserFlagType {
-  AgentCodeIntelligencePromoDismissed = "agentCodeIntelligencePromoDismissed",
-  AgentCodeIntelligenceSplashAnimationSeen = "agentCodeIntelligenceSplashAnimationSeen",
   AgentExamplesDismissed = "agentExamplesDismissed",
   AgentHomeHeadlineSeen = "agentHomeHeadlineSeen",
   AgentHomePageNotice = "agentHomePageNotice",
@@ -26179,6 +26299,8 @@ export type ViewPreferencesValues = {
   showSubTeamProjects?: Maybe<Scalars["Boolean"]>;
   /** Whether to show supervised issues. */
   showSupervisedIssues?: Maybe<Scalars["Boolean"]>;
+  /** [ALPHA] Whether to show team-level initiatives in the workspace. */
+  showTeamInitiatives?: Maybe<Scalars["Boolean"]>;
   /** Whether to show triage issues. */
   showTriageIssues?: Maybe<Scalars["Boolean"]>;
   /** Whether to show unread items first. */
@@ -27699,6 +27821,11 @@ type Entity_PostNotification_Fragment = { __typename: "PostNotification" } & Pic
   "updatedAt" | "archivedAt" | "createdAt" | "id"
 >;
 
+type Entity_ProductAnnouncementNotification_Fragment = { __typename: "ProductAnnouncementNotification" } & Pick<
+  ProductAnnouncementNotification,
+  "updatedAt" | "archivedAt" | "createdAt" | "id"
+>;
+
 type Entity_ProjectNotification_Fragment = { __typename: "ProjectNotification" } & Pick<
   ProjectNotification,
   "updatedAt" | "archivedAt" | "createdAt" | "id"
@@ -27747,6 +27874,7 @@ export type EntityFragment =
   | Entity_LabelNotificationSubscription_Fragment
   | Entity_OauthClientApprovalNotification_Fragment
   | Entity_PostNotification_Fragment
+  | Entity_ProductAnnouncementNotification_Fragment
   | Entity_ProjectNotification_Fragment
   | Entity_ProjectNotificationSubscription_Fragment
   | Entity_PullRequestNotification_Fragment
@@ -29190,6 +29318,42 @@ export type NotificationArchivePayloadFragment = { __typename: "NotificationArch
             user: { __typename?: "User" } & Pick<User, "id">;
             actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
           })
+      | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+          ProductAnnouncementNotification,
+          | "type"
+          | "category"
+          | "updatedAt"
+          | "unsnoozedAt"
+          | "emailedAt"
+          | "archivedAt"
+          | "createdAt"
+          | "readAt"
+          | "snoozedUntilAt"
+          | "id"
+          | "productAnnouncementId"
+        > & {
+            botActor?: Maybe<
+              { __typename: "ActorBot" } & Pick<
+                ActorBot,
+                "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+              >
+            >;
+            externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+            user: { __typename?: "User" } & Pick<User, "id">;
+            actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+              ProductAnnouncement,
+              | "description"
+              | "headline"
+              | "kind"
+              | "title"
+              | "campaignId"
+              | "updatedAt"
+              | "archivedAt"
+              | "createdAt"
+              | "id"
+            >;
+          })
       | ({ __typename: "ProjectNotification" } & Pick<
           ProjectNotification,
           | "type"
@@ -29761,6 +29925,42 @@ type ArchivePayload_NotificationArchivePayload_Fragment = { __typename: "Notific
             externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
             user: { __typename?: "User" } & Pick<User, "id">;
             actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          })
+      | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+          ProductAnnouncementNotification,
+          | "type"
+          | "category"
+          | "updatedAt"
+          | "unsnoozedAt"
+          | "emailedAt"
+          | "archivedAt"
+          | "createdAt"
+          | "readAt"
+          | "snoozedUntilAt"
+          | "id"
+          | "productAnnouncementId"
+        > & {
+            botActor?: Maybe<
+              { __typename: "ActorBot" } & Pick<
+                ActorBot,
+                "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+              >
+            >;
+            externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+            user: { __typename?: "User" } & Pick<User, "id">;
+            actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+              ProductAnnouncement,
+              | "description"
+              | "headline"
+              | "kind"
+              | "title"
+              | "campaignId"
+              | "updatedAt"
+              | "archivedAt"
+              | "createdAt"
+              | "id"
+            >;
           })
       | ({ __typename: "ProjectNotification" } & Pick<
           ProjectNotification,
@@ -30385,6 +30585,32 @@ type Notification_PostNotification_Fragment = { __typename: "PostNotification" }
     actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
   };
 
+type Notification_ProductAnnouncementNotification_Fragment = { __typename: "ProductAnnouncementNotification" } & Pick<
+  ProductAnnouncementNotification,
+  | "type"
+  | "category"
+  | "updatedAt"
+  | "unsnoozedAt"
+  | "emailedAt"
+  | "archivedAt"
+  | "createdAt"
+  | "readAt"
+  | "snoozedUntilAt"
+  | "id"
+  | "productAnnouncementId"
+> & {
+    botActor?: Maybe<
+      { __typename: "ActorBot" } & Pick<ActorBot, "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type">
+    >;
+    externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+    user: { __typename?: "User" } & Pick<User, "id">;
+    actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+    productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+      ProductAnnouncement,
+      "description" | "headline" | "kind" | "title" | "campaignId" | "updatedAt" | "archivedAt" | "createdAt" | "id"
+    >;
+  };
+
 type Notification_ProjectNotification_Fragment = { __typename: "ProjectNotification" } & Pick<
   ProjectNotification,
   | "type"
@@ -30496,6 +30722,7 @@ export type NotificationFragment =
   | Notification_IssueNotification_Fragment
   | Notification_OauthClientApprovalNotification_Fragment
   | Notification_PostNotification_Fragment
+  | Notification_ProductAnnouncementNotification_Fragment
   | Notification_ProjectNotification_Fragment
   | Notification_PullRequestNotification_Fragment
   | Notification_UsageAlertNotification_Fragment
@@ -30595,6 +30822,32 @@ export type PostNotificationFragment = { __typename: "PostNotification" } & Pick
       { __typename: "ActorBot" } & Pick<ActorBot, "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type">
     >;
     externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+    user: { __typename?: "User" } & Pick<User, "id">;
+    actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+  };
+
+export type ProductAnnouncementNotificationFragment = { __typename: "ProductAnnouncementNotification" } & Pick<
+  ProductAnnouncementNotification,
+  | "productAnnouncementId"
+  | "type"
+  | "category"
+  | "updatedAt"
+  | "unsnoozedAt"
+  | "emailedAt"
+  | "archivedAt"
+  | "createdAt"
+  | "readAt"
+  | "snoozedUntilAt"
+  | "id"
+> & {
+    botActor?: Maybe<
+      { __typename: "ActorBot" } & Pick<ActorBot, "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type">
+    >;
+    externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+    productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+      ProductAnnouncement,
+      "description" | "headline" | "kind" | "title" | "campaignId" | "updatedAt" | "archivedAt" | "createdAt" | "id"
+    >;
     user: { __typename?: "User" } & Pick<User, "id">;
     actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
   };
@@ -31094,6 +31347,11 @@ export type OrganizationInviteFragment = { __typename: "OrganizationInvite" } & 
     inviter: { __typename?: "User" } & Pick<User, "id">;
     invitee?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
   };
+
+export type ProductAnnouncementFragment = { __typename: "ProductAnnouncement" } & Pick<
+  ProductAnnouncement,
+  "description" | "headline" | "kind" | "title" | "campaignId" | "updatedAt" | "archivedAt" | "createdAt" | "id"
+>;
 
 export type ProjectFragment = { __typename: "Project" } & Pick<
   Project,
@@ -36250,6 +36508,42 @@ export type NotificationBatchActionPayloadFragment = { __typename: "Notification
             user: { __typename?: "User" } & Pick<User, "id">;
             actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
           })
+      | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+          ProductAnnouncementNotification,
+          | "type"
+          | "category"
+          | "updatedAt"
+          | "unsnoozedAt"
+          | "emailedAt"
+          | "archivedAt"
+          | "createdAt"
+          | "readAt"
+          | "snoozedUntilAt"
+          | "id"
+          | "productAnnouncementId"
+        > & {
+            botActor?: Maybe<
+              { __typename: "ActorBot" } & Pick<
+                ActorBot,
+                "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+              >
+            >;
+            externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+            user: { __typename?: "User" } & Pick<User, "id">;
+            actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+              ProductAnnouncement,
+              | "description"
+              | "headline"
+              | "kind"
+              | "title"
+              | "campaignId"
+              | "updatedAt"
+              | "archivedAt"
+              | "createdAt"
+              | "id"
+            >;
+          })
       | ({ __typename: "ProjectNotification" } & Pick<
           ProjectNotification,
           | "type"
@@ -36804,6 +37098,42 @@ export type NotificationPayloadFragment = { __typename: "NotificationPayload" } 
             externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
             user: { __typename?: "User" } & Pick<User, "id">;
             actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          })
+      | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+          ProductAnnouncementNotification,
+          | "type"
+          | "category"
+          | "updatedAt"
+          | "unsnoozedAt"
+          | "emailedAt"
+          | "archivedAt"
+          | "createdAt"
+          | "readAt"
+          | "snoozedUntilAt"
+          | "id"
+          | "productAnnouncementId"
+        > & {
+            botActor?: Maybe<
+              { __typename: "ActorBot" } & Pick<
+                ActorBot,
+                "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+              >
+            >;
+            externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+            user: { __typename?: "User" } & Pick<User, "id">;
+            actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+              ProductAnnouncement,
+              | "description"
+              | "headline"
+              | "kind"
+              | "title"
+              | "campaignId"
+              | "updatedAt"
+              | "archivedAt"
+              | "createdAt"
+              | "id"
+            >;
           })
       | ({ __typename: "ProjectNotification" } & Pick<
           ProjectNotification,
@@ -43202,6 +43532,13 @@ type Node_Post_Fragment = { __typename: "Post" } & Pick<Post, "id">;
 
 type Node_PostNotification_Fragment = { __typename: "PostNotification" } & Pick<PostNotification, "id">;
 
+type Node_ProductAnnouncement_Fragment = { __typename: "ProductAnnouncement" } & Pick<ProductAnnouncement, "id">;
+
+type Node_ProductAnnouncementNotification_Fragment = { __typename: "ProductAnnouncementNotification" } & Pick<
+  ProductAnnouncementNotification,
+  "id"
+>;
+
 type Node_Project_Fragment = { __typename: "Project" } & Pick<Project, "id">;
 
 type Node_ProjectAttachment_Fragment = { __typename: "ProjectAttachment" } & Pick<ProjectAttachment, "id">;
@@ -43382,6 +43719,8 @@ export type NodeFragment =
   | Node_PaidSubscription_Fragment
   | Node_Post_Fragment
   | Node_PostNotification_Fragment
+  | Node_ProductAnnouncement_Fragment
+  | Node_ProductAnnouncementNotification_Fragment
   | Node_Project_Fragment
   | Node_ProjectAttachment_Fragment
   | Node_ProjectHistory_Fragment
@@ -43754,6 +44093,42 @@ export type NotificationConnectionFragment = { __typename: "NotificationConnecti
           externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+        })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
         })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
@@ -45124,6 +45499,42 @@ export type SubscriptionFragment = { __typename: "Subscription" } & {
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
         })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
+        })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
         | "type"
@@ -45741,6 +46152,42 @@ export type SubscriptionFragment = { __typename: "Subscription" } & {
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
         })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
+        })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
         | "type"
@@ -46177,6 +46624,42 @@ export type SubscriptionFragment = { __typename: "Subscription" } & {
           externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+        })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
         })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
@@ -46615,6 +47098,42 @@ export type SubscriptionFragment = { __typename: "Subscription" } & {
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
         })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
+        })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
         | "type"
@@ -47051,6 +47570,42 @@ export type SubscriptionFragment = { __typename: "Subscription" } & {
           externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+        })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
         })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
@@ -60279,6 +60834,42 @@ export type NotificationQuery = { __typename?: "Query" } & {
           user: { __typename?: "User" } & Pick<User, "id">;
           actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
         })
+    | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+        ProductAnnouncementNotification,
+        | "type"
+        | "category"
+        | "updatedAt"
+        | "unsnoozedAt"
+        | "emailedAt"
+        | "archivedAt"
+        | "createdAt"
+        | "readAt"
+        | "snoozedUntilAt"
+        | "id"
+        | "productAnnouncementId"
+      > & {
+          botActor?: Maybe<
+            { __typename: "ActorBot" } & Pick<
+              ActorBot,
+              "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+            >
+          >;
+          externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+          user: { __typename?: "User" } & Pick<User, "id">;
+          actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+            ProductAnnouncement,
+            | "description"
+            | "headline"
+            | "kind"
+            | "title"
+            | "campaignId"
+            | "updatedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "id"
+          >;
+        })
     | ({ __typename: "ProjectNotification" } & Pick<
         ProjectNotification,
         | "type"
@@ -61029,6 +61620,42 @@ export type NotificationsQuery = { __typename?: "Query" } & {
             externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
             user: { __typename?: "User" } & Pick<User, "id">;
             actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+          })
+      | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+          ProductAnnouncementNotification,
+          | "type"
+          | "category"
+          | "updatedAt"
+          | "unsnoozedAt"
+          | "emailedAt"
+          | "archivedAt"
+          | "createdAt"
+          | "readAt"
+          | "snoozedUntilAt"
+          | "id"
+          | "productAnnouncementId"
+        > & {
+            botActor?: Maybe<
+              { __typename: "ActorBot" } & Pick<
+                ActorBot,
+                "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+              >
+            >;
+            externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+            user: { __typename?: "User" } & Pick<User, "id">;
+            actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+              ProductAnnouncement,
+              | "description"
+              | "headline"
+              | "kind"
+              | "title"
+              | "campaignId"
+              | "updatedAt"
+              | "archivedAt"
+              | "createdAt"
+              | "id"
+            >;
           })
       | ({ __typename: "ProjectNotification" } & Pick<
           ProjectNotification,
@@ -72937,6 +73564,42 @@ export type ArchiveNotificationMutation = { __typename?: "Mutation" } & {
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
             })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
+            })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
             | "type"
@@ -73434,6 +74097,42 @@ export type NotificationArchiveAllMutation = { __typename?: "Mutation" } & {
               externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
             })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
@@ -73947,6 +74646,42 @@ export type NotificationMarkReadAllMutation = { __typename?: "Mutation" } & {
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
             })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
+            })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
             | "type"
@@ -74444,6 +75179,42 @@ export type NotificationMarkUnreadAllMutation = { __typename?: "Mutation" } & {
               externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
             })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
@@ -74943,6 +75714,42 @@ export type NotificationSnoozeAllMutation = { __typename?: "Mutation" } & {
               externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
             })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
@@ -75704,6 +76511,42 @@ export type UnarchiveNotificationMutation = { __typename?: "Mutation" } & {
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
             })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
+            })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
             | "type"
@@ -76203,6 +77046,42 @@ export type NotificationUnsnoozeAllMutation = { __typename?: "Mutation" } & {
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
             })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
+            })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
             | "type"
@@ -76698,6 +77577,42 @@ export type UpdateNotificationMutation = { __typename?: "Mutation" } & {
               externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
               user: { __typename?: "User" } & Pick<User, "id">;
               actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+            })
+        | ({ __typename: "ProductAnnouncementNotification" } & Pick<
+            ProductAnnouncementNotification,
+            | "type"
+            | "category"
+            | "updatedAt"
+            | "unsnoozedAt"
+            | "emailedAt"
+            | "archivedAt"
+            | "createdAt"
+            | "readAt"
+            | "snoozedUntilAt"
+            | "id"
+            | "productAnnouncementId"
+          > & {
+              botActor?: Maybe<
+                { __typename: "ActorBot" } & Pick<
+                  ActorBot,
+                  "avatarUrl" | "subType" | "id" | "name" | "userDisplayName" | "type"
+                >
+              >;
+              externalUserActor?: Maybe<{ __typename?: "ExternalUser" } & Pick<ExternalUser, "id">>;
+              user: { __typename?: "User" } & Pick<User, "id">;
+              actor?: Maybe<{ __typename?: "User" } & Pick<User, "id">>;
+              productAnnouncement: { __typename: "ProductAnnouncement" } & Pick<
+                ProductAnnouncement,
+                | "description"
+                | "headline"
+                | "kind"
+                | "title"
+                | "campaignId"
+                | "updatedAt"
+                | "archivedAt"
+                | "createdAt"
+                | "id"
+              >;
             })
         | ({ __typename: "ProjectNotification" } & Pick<
             ProjectNotification,
@@ -83070,6 +83985,77 @@ export const PostNotificationFragmentDoc = new TypedDocumentString(
 }`,
   { fragmentName: "PostNotification" }
 ) as unknown as TypedDocumentString<PostNotificationFragment, unknown>;
+export const ProductAnnouncementFragmentDoc = new TypedDocumentString(
+  `
+    fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
+}
+    `,
+  { fragmentName: "ProductAnnouncement" }
+) as unknown as TypedDocumentString<ProductAnnouncementFragment, unknown>;
+export const ProductAnnouncementNotificationFragmentDoc = new TypedDocumentString(
+  `
+    fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+    fragment ActorBot on ActorBot {
+  __typename
+  avatarUrl
+  subType
+  id
+  name
+  userDisplayName
+  type
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
+}`,
+  { fragmentName: "ProductAnnouncementNotification" }
+) as unknown as TypedDocumentString<ProductAnnouncementNotificationFragment, unknown>;
 export const ProjectNotificationFragmentDoc = new TypedDocumentString(
   `
     fragment ProjectNotification on ProjectNotification {
@@ -83320,6 +84306,9 @@ export const NotificationFragmentDoc = new TypedDocumentString(
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -83476,6 +84465,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -83709,6 +84727,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -83863,6 +84893,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -83984,6 +85017,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -84217,6 +85279,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -84670,6 +85744,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -84791,6 +85868,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -85024,6 +86130,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -89348,6 +90466,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -89469,6 +90590,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -89702,6 +90852,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -90072,6 +91234,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -90193,6 +91358,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -90426,6 +91620,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -99817,6 +101023,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -99938,6 +101147,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -100171,6 +101409,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -102864,6 +104114,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -102985,6 +104238,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -103218,6 +104500,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment IssueHistory on IssueHistory {
   __typename
@@ -119837,6 +121131,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -119958,6 +121255,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -120191,6 +121517,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -120456,6 +121794,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -120577,6 +121918,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -120810,6 +122180,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -137299,6 +138681,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -137420,6 +138805,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -137653,6 +139067,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -137801,6 +139227,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -137922,6 +139351,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -138155,6 +139613,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -138329,6 +139799,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -138450,6 +139923,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -138683,6 +140185,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -138839,6 +140353,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -138960,6 +140477,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -139193,6 +140739,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -139349,6 +140907,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -139470,6 +141031,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -139703,6 +141293,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -139990,6 +141592,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -140111,6 +141716,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -140344,6 +141978,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -140492,6 +142138,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -140613,6 +142262,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -140846,6 +142524,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
@@ -141002,6 +142692,9 @@ fragment Notification on Notification {
   ... on PostNotification {
     ...PostNotification
   }
+  ... on ProductAnnouncementNotification {
+    ...ProductAnnouncementNotification
+  }
   ... on ProjectNotification {
     ...ProjectNotification
   }
@@ -141123,6 +142816,35 @@ fragment PostNotification on PostNotification {
     id
   }
   updatedAt
+  user {
+    id
+  }
+  unsnoozedAt
+  emailedAt
+  archivedAt
+  createdAt
+  readAt
+  snoozedUntilAt
+  id
+  actor {
+    id
+  }
+}
+fragment ProductAnnouncementNotification on ProductAnnouncementNotification {
+  __typename
+  productAnnouncementId
+  type
+  botActor {
+    ...ActorBot
+  }
+  category
+  externalUserActor {
+    id
+  }
+  updatedAt
+  productAnnouncement {
+    ...ProductAnnouncement
+  }
   user {
     id
   }
@@ -141356,6 +143078,18 @@ fragment IssueNotification on IssueNotification {
   actor {
     id
   }
+}
+fragment ProductAnnouncement on ProductAnnouncement {
+  __typename
+  description
+  headline
+  kind
+  title
+  campaignId
+  updatedAt
+  archivedAt
+  createdAt
+  id
 }
 fragment OauthClientApproval on OauthClientApproval {
   __typename
